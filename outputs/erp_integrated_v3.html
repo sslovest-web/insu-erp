@@ -155,9 +155,21 @@
   .record-field input,.record-field select,.record-field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff}
   .record-field textarea{height:86px;font-family:inherit;line-height:1.45;resize:vertical}
   .record-wide{grid-column:1/-1}.record-help{font-size:12px;color:var(--muted);line-height:1.5;margin:0 12px 12px}
+  .report-filterbar{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr)) auto minmax(210px,1.45fr);gap:10px;align-items:end}
+  .report-filterbar .field{display:grid;gap:5px;align-items:stretch}
+  .report-filterbar .field label{line-height:1}
+  .report-filterbar .f{width:100%;min-width:0}
+  .report-filterbar .spacer{display:none}
+  .report-kpis{max-width:none;margin-top:14px}
+  .report-kpis .kpi{min-height:108px;display:flex;flex-direction:column;justify-content:center}
+  .report-cards{max-width:none;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+  .report-cards .card{min-width:0;overflow:auto}
+  .report-cards .card:last-child{grid-column:1/-1}
+  @media(max-width:1280px){.report-filterbar{grid-template-columns:repeat(3,minmax(0,1fr))}.report-filterbar #dbReportCsvBtn,.report-filterbar #reportSearch{width:100%}.report-filterbar #reportSearch{grid-column:1/-1}.report-cards{grid-template-columns:1fr}}
   @media(max-width:980px){.detail-hero,.detail-grid,.detail-actions{grid-template-columns:1fr}.detail-metric{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
   @media(max-width:980px){.record-grid{grid-template-columns:1fr}}
   @media(max-width:980px){#lnb{width:188px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+  @media(max-width:760px){.report-filterbar{grid-template-columns:1fr}.report-kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -197,7 +209,7 @@
         <div class="toolbar">
           <button class="btn pri" id="addDbBtn">+ DB 추가</button>
           <button class="btn blue" id="assignBtn">배정/전송</button>
-          <button class="btn danger" id="recallBtn">회수</button>
+          <button class="btn danger" id="recallBtn">불량 DB 처리</button>
           <span class="sep"></span>
           <div class="field"><label>미드퍼널</label><select class="f" id="prodChannel"></select></div>
           <div class="field"><label>유입출처</label><select class="f" id="prodSource"></select></div>
@@ -207,13 +219,13 @@
         <div class="gridwrap">
           <table id="prodGrid"><thead><tr class="grp"><th class="corner" rowspan="2"><input type="checkbox" id="prodAll" /></th><th class="noh" rowspan="2">No</th><th colspan="6">DB 기본정보</th><th colspan="1">운영 메모</th></tr><tr id="prodHead"></tr></thead><tbody id="prodBody"></tbody></table>
         </div>
-        <div class="footer-note">생산관리는 DB 수집, 제휴처 배정, API/이메일 전송, 회수 및 AS 접수를 처리합니다.</div>
+        <div class="footer-note">생산관리는 DB 수집, 유효성 검수, 제휴처 배정 및 API/이메일 전송을 처리합니다.</div>
       </section>
 
       <section class="view" id="view-db-report">
         <div class="pad">
           <div class="vhead"><h2>DB수집현황</h2><span class="vsub">전체 인입 · 배정 · 전송 · 판매 상태 보고</span></div>
-          <div class="toolbar" style="border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:10px">
+          <div class="toolbar report-filterbar" style="border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:10px">
             <div class="field"><label>미드퍼널</label><select class="f" id="reportChannel"></select></div>
             <div class="field"><label>유입출처</label><select class="f" id="reportSource"></select></div>
             <div class="field"><label>생산상태</label><select class="f" id="reportProdStatus"></select></div>
@@ -221,8 +233,8 @@
             <div class="field"><label>판매상태</label><select class="f" id="reportSalesStatus"></select></div>
             <div class="spacer"></div><button class="btn" id="dbReportCsvBtn">고객 DB CSV 다운로드</button><input class="f" id="reportSearch" placeholder="고객명·연락처·지역·메모·유입출처 검색" />
           </div>
-          <div class="kpis" id="dbReportKpis"></div>
-          <div class="cards">
+          <div class="kpis report-kpis" id="dbReportKpis"></div>
+          <div class="cards report-cards">
             <div class="card"><h3>미드퍼널별 전체보고</h3><table class="mini"><thead><tr><th>미드퍼널</th><th>전체 DB</th><th>대기</th><th>배정</th><th>전송성공</th><th>AS/회수</th></tr></thead><tbody id="dbReportChannel"></tbody></table></div>
             <div class="card"><h3>제휴처별 배정 보고</h3><table class="mini"><thead><tr><th>제휴처</th><th>배정 DB</th><th>계약완료</th><th>월 목표</th><th>달성률</th></tr></thead><tbody id="dbReportPartner"></tbody></table></div>
             <div class="card"><h3>최근 운영 로그</h3><table class="mini"><thead><tr><th>시간</th><th>DB</th><th>결과</th></tr></thead><tbody id="dbReportLogs"></tbody></table></div>
@@ -373,6 +385,11 @@
   <textarea id="returnReasonText" placeholder="예: 고객 전화번호 오류로 연결 불가, 중복 DB 확인, 고객 미동의 등"></textarea>
 </div><div class="modal-foot"><button class="btn" data-close="returnReasonModal">취소</button><button class="btn danger" id="confirmReturnBtn">AS/반송 확정</button></div></div></div>
 
+<div class="modal-mask" id="invalidReasonModal"><div class="modal"><div class="modal-head"><h3>불량 DB 처리 사유</h3><span class="chip total"><b id="invalidReasonCount">0</b>건</span><button class="x" data-close="invalidReasonModal">×</button></div><div class="modal-body">
+  <label style="display:block;font-weight:900;color:var(--ink2);font-size:12px;margin-bottom:6px">불량 사유</label>
+  <textarea id="invalidReasonText" placeholder="예: 고객명 불명확, 전화번호 형식 오류, 중복 DB, 테스트 데이터 등"></textarea>
+</div><div class="modal-foot"><button class="btn" data-close="invalidReasonModal">취소</button><button class="btn danger" id="confirmInvalidBtn">불량 DB 처리</button></div></div></div>
+
 <div class="modal-mask" id="gaRecordModal"><div class="modal" style="width:980px"><div class="modal-head"><h3 id="gaModalTitle">등록</h3><button class="x" data-close="gaRecordModal">×</button></div><div class="modal-body" id="gaModalBody"></div><div class="modal-foot"><button class="btn" data-close="gaRecordModal">취소</button><button class="btn pri" id="gaModalSaveBtn">저장</button></div></div></div>
 
 <div class="modal-mask" id="gaDetailModal"><div class="modal" style="width:980px"><div class="modal-head"><h3 id="gaDetailTitle">상세 보기</h3><span class="chip total" id="gaDetailStatus">상태</span><button class="x" data-close="gaDetailModal">×</button></div><div class="modal-body" id="gaDetailBody"></div><div class="modal-foot"><button class="btn" data-close="gaDetailModal">닫기</button><button class="btn pri" id="gaDetailSaveBtn">처리 저장</button></div></div></div>
@@ -384,6 +401,7 @@
   var LS='fdnw_erp_integrated_v3';
   var CHANNELS=['운전자보험비교','헬스케어','보험다이어트','차량유지비계산','자동차보험료비교'];
   var SOURCES=['다나와자동차','다나와 메인','다나와 식품','다나와 가전','다나와 쇼핑기획전','검색광고'];
+  var DEMO_PROD_UNIT={'운전자보험비교':28000,'헬스케어':32000,'보험다이어트':26000,'차량유지비계산':30000,'자동차보험료비교':35000};
   var PROD_COLS=[
     {k:'channel',label:'미드퍼널',type:'select',opts:CHANNELS},{k:'source',label:'유입출처',type:'select',opts:SOURCES},{k:'date',label:'접수일시'},{k:'name',label:'이름'},{k:'phone',label:'연락처'},{k:'region',label:'지역'},
     {k:'memo',label:'메모'}
@@ -495,7 +513,7 @@
   function statusClass(s){if(/성공|완료|계약/.test(s))return 'st-ok'; if(/진행|배정/.test(s))return 'st-prog'; if(/실패|회수|AS|보류/.test(s))return 'st-bad'; if(/대기/.test(s))return 'st-wait'; return 'st-blue'}
   function filteredProduction(){
     var q=$('prodSearch').value.toLowerCase(), ch=$('prodChannel').value, src=$('prodSource').value;
-    return state.db.filter(function(r){return !r.partnerId&&(!ch||r.channel===ch)&&(!src||r.source===src)&&(!q||((r.name+' '+r.phone+' '+r.memo+' '+r.partner+' '+r.source).toLowerCase().indexOf(q)>=0))});
+    return state.db.filter(function(r){return !r.partnerId&&!r.invalid&&r.prodStatus!=='불량DB'&&(!ch||r.channel===ch)&&(!src||r.source===src)&&(!q||((r.name+' '+r.phone+' '+r.memo+' '+r.partner+' '+r.source).toLowerCase().indexOf(q)>=0))});
   }
   function filteredReportRows(){
     var q=$('reportSearch').value.toLowerCase(), ch=$('reportChannel').value, src=$('reportSource').value, ps=$('reportProdStatus').value, pt=$('reportPartner').value, ss=$('reportSalesStatus').value;
@@ -751,6 +769,8 @@
     if(!state.settle[mk])state.settle[mk]={};
     CHANNELS.forEach(function(c){
       if(!state.settle[mk][c])state.settle[mk][c]={spend:0,price:0,savedSpend:false,savedPrice:false};
+      var rec=state.settle[mk][c], cnt=monthRows(mk).filter(function(r){return r.channel===c}).length;
+      if(!rec.savedSpend&&!Number(rec.spend)&&cnt)rec.spend=cnt*(DEMO_PROD_UNIT[c]||30000);
     });
     return state.settle[mk];
   }
@@ -850,6 +870,33 @@
     $('returnReasonModal').classList.remove('open');
     save();renderPartnerDbPage();renderReturnSettle();renderSalesSettle();renderDbReport();renderDashboard();toast(ids.length+'건을 AS/반송 처리했습니다');
   }
+  function openInvalidReason(){
+    var ids=selectedIds('prod');
+    if(!ids.length){toast('불량 처리할 DB를 선택하세요');return}
+    $('invalidReasonCount').textContent=ids.length;
+    $('invalidReasonText').value='';
+    $('invalidReasonModal').classList.add('open');
+  }
+  function confirmInvalidRows(){
+    var ids=selectedIds('prod');
+    if(!ids.length){$('invalidReasonModal').classList.remove('open');toast('불량 처리할 DB를 선택하세요');return}
+    var reason=$('invalidReasonText').value.trim();
+    if(!reason){toast('불량 사유를 입력하세요');$('invalidReasonText').focus();return}
+    var ts=nowText();
+    state.db.forEach(function(r){
+      if(ids.indexOf(r.id)>=0){
+        r.invalid=true;
+        r.invalidAt=ts;
+        r.invalidReason=reason;
+        r.prodStatus='불량DB';
+        r.salesStatus='';
+        r.memo=(r.memo?r.memo+' | ':'')+'불량사유: '+reason;
+        state.logs.unshift({time:ts,dbId:r.id,partner:'-',type:'INVALID',result:'불량처리',message:reason});
+      }
+    });
+    $('invalidReasonModal').classList.remove('open');
+    save();renderProduction();renderDbReport();renderDashboard();toast(ids.length+'건을 불량 DB로 처리했습니다');
+  }
   function renderSendPartnerOptions(){
     var q=($('sendPartnerSearch').value||'').toLowerCase(), cur=$('sendPartner').value;
     var rows=state.partners.filter(function(p){return !q||((p.name+' '+p.code+' '+p.type).toLowerCase().indexOf(q)>=0)});
@@ -905,6 +952,7 @@
     $('partnerDbBackBtn').onclick=function(){navTo('partners','제휴처관리')};
     $('partnerDbReturnBtn').onclick=processPartnerReturns;
     $('confirmReturnBtn').onclick=confirmPartnerReturns;
+    $('confirmInvalidBtn').onclick=confirmInvalidRows;
     $('partnerDbAll').onchange=function(){document.querySelectorAll('#partnerDbPageBody .partner-db-chk:not(:disabled)').forEach(function(cb){cb.checked=$('partnerDbAll').checked})};
     ['returnMonth','returnPartner','returnChannel','returnSearch'].forEach(function(id){$(id).addEventListener('input',renderReturnSettle)});
     ['salesStatus','salesSearch'].forEach(function(id){$(id).addEventListener('input',renderSales)});
@@ -927,7 +975,7 @@
       save();$('sendStatus').textContent='배정/전송 완료';$('sendModal').classList.remove('open');renderProduction();renderSales();renderSalesSettle();renderLogs();renderDbReport();renderDashboard();toast(selectedSendIds.length+'건을 '+p.name+'에 배정/전송했습니다')
     };
     $('copyPayloadBtn').onclick=function(){$('sendPayload').select();document.execCommand('copy');$('sendStatus').textContent='JSON을 복사했습니다'};
-    $('recallBtn').onclick=function(){var ids=selectedIds('prod');if(!ids.length){toast('회수할 DB를 선택하세요');return}updateRows(ids,{partnerId:null,partner:'-',prodStatus:'회수',salesStatus:''});ids.forEach(function(idv){state.logs.unshift({time:nowText(),dbId:idv,partner:'-',type:'RECALL',result:'회수',message:'관리자 회수 처리'})});save();toast('선택 DB를 회수했습니다')};
+    $('recallBtn').onclick=openInvalidReason;
     $('contractBtn').onclick=function(){var ids=selectedIds('sales');updateRows(ids,function(r){var p=state.partners.find(function(x){return x.id===r.partnerId});return {salesStatus:'계약완료',saleAmount:r.saleAmount||((p&&p.price)||55000)}})};
     $('holdBtn').onclick=function(){updateRows(selectedIds('sales'),{salesStatus:'보류'})};
     $('asBtn').onclick=function(){updateRows(selectedIds('sales'),{salesStatus:'AS접수',prodStatus:'AS접수'});toast('AS 접수 처리했습니다')};
@@ -975,7 +1023,7 @@
   }
   function initFilters(){
     fillSelect('prodChannel',CHANNELS,true); fillSelect('prodSource',SOURCES,true);
-    fillSelect('reportChannel',CHANNELS,true); fillSelect('reportSource',SOURCES,true); fillSelect('reportProdStatus',['대기','배정완료','전송성공','전송실패','회수','AS접수','AS/반송'],true);
+    fillSelect('reportChannel',CHANNELS,true); fillSelect('reportSource',SOURCES,true); fillSelect('reportProdStatus',['대기','배정완료','전송성공','전송실패','불량DB','AS접수','AS/반송'],true);
     $('reportPartner').innerHTML='<option value="">전체</option>'+state.partners.map(function(p){return '<option value="'+p.id+'">'+p.name+'</option>'}).join('');
     fillSelect('reportSalesStatus',['상담대기','진행중','계약완료','보류','AS접수','AS/반송'],true);
     fillSelect('partnerDbChannel',CHANNELS,true); fillSelect('partnerDbSource',SOURCES,true); fillSelect('partnerDbProdStatus',['대기','배정완료','전송성공','전송실패','회수','AS접수','AS/반송'],true); fillSelect('partnerDbSalesStatus',['상담대기','진행중','계약완료','보류','AS접수','AS/반송'],true);
